@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { AvatarPicker } from "@/features/accounts/components/avatar-picker"
 import { ProfileLabelInput } from "@/features/accounts/components/profile-label-input"
+import { UsageMeter } from "@/features/accounts/components/usage-meter"
 import { useConfirm } from "@/hooks/use-confirm"
 import { cn } from "@/lib/utils"
 import { useRemoveProfile, useSwitchAccount } from "@/shared/api/mutations"
@@ -16,7 +17,7 @@ type Props = {
   className?: string
 }
 
-/** 계정 카드: 아바타 · 이름 · 세션 사용량 · 전환/삭제 + 아래에 아바타 선택 */
+/** 계정 카드: 아바타 · 이름 · 세션/주간 사용량 · 전환/삭제 + 아래에 아바타 선택 */
 export function ProfileCard({ profile: p, active, className }: Props) {
   const confirm = useConfirm()
   const switchAccount = useSwitchAccount()
@@ -30,7 +31,6 @@ export function ProfileCard({ profile: p, active, className }: Props) {
     if (ok) remove.mutate(p.id)
   }
 
-  const used = p.lastUsage?.session ? Math.round(p.lastUsage.session.used) : null
   const checkedAt = p.lastUsageAt ? new Date(p.lastUsageAt).toLocaleString() : null
 
   return (
@@ -57,16 +57,11 @@ export function ProfileCard({ profile: p, active, className }: Props) {
           )}
         </div>
         <div
-          className="w-[84px] shrink-0"
-          title={checkedAt ? `세션 사용량 · ${checkedAt} 확인` : "세션 사용량 · 아직 확인하지 않음"}
+          className="grid w-[84px] shrink-0 gap-1.5"
+          title={checkedAt ? `사용량 · ${checkedAt} 확인` : "사용량 · 아직 확인하지 않음"}
         >
-          <div className="text-muted-foreground flex justify-between text-[10.5px]">
-            <span>세션</span>
-            <span className="tabular-nums">{used === null ? "—" : `${used}%`}</span>
-          </div>
-          <div className="bg-foreground/8 mt-1 h-1 overflow-hidden rounded-full">
-            <i className="bg-primary block h-full rounded-full" style={{ width: `${used ?? 0}%` }} />
-          </div>
+          <UsageMeter label="세션" window={p.lastUsage?.session} />
+          <UsageMeter label="주간" window={p.lastUsage?.weekly} />
         </div>
         <Button
           size="sm"
